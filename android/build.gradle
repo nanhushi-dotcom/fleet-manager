@@ -1,0 +1,46 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+
+// ---------------------------------------------------------------------------
+// 仓库源：把阿里云镜像排在最前面
+//
+// 这台机器**连不上 repo1.maven.org**（Maven Central 官方源，TCP 直接超时），
+// 但 dl.google.com 和 maven.aliyun.com 都能直连（2026-10-11 实测）。
+// 所以 mavenCentral() 保留归保留，实际命中的是阿里云的 public 镜像；
+// google() 同理，留着当兜底（它本来就通）。
+//
+// 不把 google()/mavenCentral() 删掉：换到能直连官方源的网络时，
+// 镜像万一挂了还有退路，代价只是仓库列表长一点。
+// ---------------------------------------------------------------------------
+buildscript {
+    
+    repositories {
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.7.2'
+        classpath 'com.google.gms:google-services:4.4.2'
+
+        // NOTE: Do not place your application dependencies here; they belong
+        // in the individual module build.gradle files
+    }
+}
+
+apply from: "variables.gradle"
+
+allprojects {
+    repositories {
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+        google()
+        mavenCentral()
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

@@ -1,0 +1,101 @@
+page {
+    min-height: 100%;
+    background: #f5f7fa;
+    color: #1f2329;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+button {
+    border-radius: 12rpx;
+}
+
+/* ---- 台账页通用卡片样式（保险/维保/燃油/驾驶员共用）---- */
+.page {
+    padding: 24rpx;
+    padding-bottom: 120rpx;
+}
+.header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 8rpx 8rpx 24rpx;
+}
+.header .title {
+    font-size: 40rpx;
+    font-weight: 600;
+    color: #1f2937;
+}
+.header .who {
+    font-size: 24rpx;
+    color: #8a94a6;
+}
+.state {
+    padding: 80rpx 0;
+    text-align: center;
+    color: #8a94a6;
+    font-size: 28rpx;
+}
+.state.err { color: #d93025; }
+.state .retry {
+    display: block;
+    margin-top: 24rpx;
+    color: #1a73e8;
+}
+.list { display: block; }
+.item {
+    background: #fff;
+    border-radius: 16rpx;
+    padding: 24rpx;
+    margin-bottom: 20rpx;
+    box-shadow: 0 2rpx 12rpx rgba(0,0,0,.04);
+}
+.item-top {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16rpx;
+    gap: 12rpx;
+}
+.item-top .plate {
+    font-size: 34rpx;
+    font-weight: 600;
+    color: #1f2937;
+}
+.item-top .kind {
+    font-size: 22rpx;
+    color: #5f6b7a;
+    background: #eef3fb;
+    border-radius: 8rpx;
+    padding: 4rpx 12rpx;
+}
+.item-top .state {
+    margin-left: auto;
+    padding: 0;
+    font-size: 22rpx;
+    font-weight: 500;
+}
+.st-red { color: #d93025; }
+.st-orange { color: #e8890c; }
+.st-green { color: #1a8e3c; }
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8rpx 0;
+    font-size: 26rpx;
+}
+.row .k { color: #8a94a6; }
+.row .v { color: #374151; text-align: right; }
+.row .phone { color: #1a73e8; }
+.note {
+    margin-top: 12rpx;
+    padding-top: 12rpx;
+    border-top: 1rpx solid #f0f0f0;
+    font-size: 24rpx;
+    color: #8a94a6;
+}
+.tip {
+    text-align: center;
+    color: #b0b7c3;
+    font-size: 22rpx;
+    padding: 24rpx 0;
+}

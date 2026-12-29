@@ -1,0 +1,35 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/login/login",
+    "pages/vehicles/vehicles",
+    "pages/insurance/insurance",
+    "pages/maintenance/maintenance",
+    "pages/fuel/fuel",
+    "pages/drivers/drivers",
+    "pages/stats/stats"
+  ],
+  "tabBar": {
+    "color": "#8a94a6",
+    "selectedColor": "#1a73e8",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/vehicles/vehicles", "text": "车辆" },
+      { "pagePath": "pages/insurance/insurance", "text": "保险" },
+      { "pagePath": "pages/maintenance/maintenance", "text": "维保" },
+      { "pagePath": "pages/fuel/fuel", "text": "燃油" },
+      { "pagePath": "pages/drivers/drivers", "text": "驾驶员" }
+    ]
+  },
+  "window": {
+    "navigationBarTitleText": "车队管理",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f7fa",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

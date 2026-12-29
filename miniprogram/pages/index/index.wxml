@@ -1,0 +1,5 @@
+<view class="splash">
+  <view class="logo">车</view>
+  <view class="name">车队管理</view>
+  <view class="hint">正在进入…</view>
+</view>

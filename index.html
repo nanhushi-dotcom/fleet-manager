@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover：全面屏/刘海屏要用 env(safe-area-inset-*) 让内容避开安全区 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>车队管理系统</title>
+    <meta name="description" content="车队车辆、保险、维保与驾驶员档案管理" />
+    <!-- PWA：装到桌面后成为独立应用；theme_color 用侧栏同款深色，状态栏/标题栏不突兀 -->
+    <meta name="theme-color" content="#131a2b" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./favicon.ico" />
+    <!-- iOS 主屏图标与全屏模式（Safari 不读 manifest 的部分字段，这几条是它的等价物） -->
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="车队管理" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

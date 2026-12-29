@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  品牌色与系统栏配色。
+
+  为什么必须自己定义 colorPrimary / colorPrimaryDark / colorAccent：
+  这三个名字在项目里**一个都没有定义过**，一直在用 @capacitor/android 库里的
+  兜底值（#3F51B5 / #303F9F / #FF4081 —— 一个暗紫蓝加一个品红强调色，跟品牌色
+  毫不相干）。资源合并时项目自己的 res 会覆盖库里的同名资源，所以在这里定死。
+  哪天某个界面元素用到了这些属性，也不会突然冒出一块紫红色。
+
+  深色沿用 styles.css 的 sidebar 变量（#131a2b），浅色沿用页面底色（#f4f6fb）。
+-->
+<resources>
+
+    <color name="colorPrimary">#2f6df6</color>
+    <color name="colorPrimaryDark">#131a2b</color>
+    <color name="colorAccent">#2f6df6</color>
+
+    <!--
+      系统栏与窗口底色。
+
+      背景：capacitor.config.ts 里开了 adjustMarginsForEdgeToEdge 之后，
+      WebView 会被往下推，上面让出状态栏、下面让出手势条 —— 让出来的那两条
+      显示的是**窗口背景**，不再是网页内容。所以这三个颜色必须显式给定，
+      否则会露出主题里的 @null（透明）而变成黑边。
+    -->
+
+    <!-- 顶部状态栏：与安卓端顶栏导航同色，让那一条看起来是顶栏的自然延伸 -->
+    <color name="fleet_status_bar">#131a2b</color>
+
+    <!-- 底部手势条：与页面底色同色，深色图标才不会糊在深底上看不见 -->
+    <color name="fleet_nav_bar">#f4f6fb</color>
+
+    <!-- 窗口底色：与页面底色一致，启动瞬间也不会闪黑 -->
+    <color name="fleet_window_bg">#f4f6fb</color>
+
+</resources>

@@ -1,0 +1,215 @@
+name: fleet
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  fleet-db:
+    <<: *restart
+    image: postgres:16-alpine
+    container_name: fleet-db
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: fleet
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PG_SUPERUSER_PASSWORD}
+      AUTHENTICATOR_PASSWORD: ${AUTHENTICATOR_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    command:
+      - postgres
+      - -c
+      - shared_buffers=160MB
+      - -c
+      - effective_cache_size=384MB
+      - -c
+      - max_connections=40
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_worker_processes=4
+      - -c
+      - max_parallel_workers=2
+      - -c
+      - wal_compression=on
+      - -c
+      - log_min_duration_statement=1000
+    volumes:
+      - /vol1/docker/fleet/pgdata:/var/lib/postgresql/data
+      - /vol1/docker/fleet/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d fleet"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [fleet-net]
+    # 不映射宿主端口：宿主 5432 已被 postgresql@15-main.service 占用
+
+  fleet-api:
+    <<: *restart
+    image: postgrest/postgrest:v12.2.3
+    container_name: fleet-api
+    mem_limit: 192m
+    depends_on:
+      fleet-db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${AUTHENTICATOR_PASSWORD}@fleet-db:5432/fleet
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_DB_MAX_ROWS: "2000"
+      PGRST_LOG_LEVEL: info
+    networks: [fleet-net]
+
+  fleet-auth:
+    <<: *restart
+    build: ./auth
+    container_name: fleet-auth
+    mem_limit: 256m
+    depends_on:
+      fleet-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://authenticator:${AUTHENTICATOR_PASSWORD}@fleet-db:5432/fleet
+      JWT_SECRET: ${JWT_SECRET}
+      # 建号/重置账号时使用的初始密码，必须显式配置（首登强制修改）
+      INITIAL_PASSWORD: ${INITIAL_PASSWORD}
+      # access 1h：客户端在令牌快过期时用 refresh_token 静默续期，用户无感。
+      # 2026-10-14 从 12h 收紧到 1h —— 访问令牌是自包含 JWT，**签出去就撤不回来**：
+      # 管理员停用某人后，他手上那张旧令牌在 PostgREST 层最长还能再用到过期
+      # （数据层只验签名、不查 active）。12h 的窗口太长，1h 足够又几乎不增加负担。
+      ACCESS_TTL: 1h
+      REFRESH_TTL: 90d
+      LOGIN_MAX_FAILS: "10"
+      LOGIN_LOCK_MINUTES: "15"
+      PORT: 3000
+      NODE_ENV: production
+    networks: [fleet-net]
+
+  fleet-web:
+    <<: *restart
+    image: nginx:1.27-alpine
+    container_name: fleet-web
+    mem_limit: 64m
+    depends_on:
+      # ⚠️ 2026-10-16 补上。nginx 启动时要解析 upstream 里的容器名，解析不到
+      # 会**直接启动失败**（或起来后持续 502）—— 冷启动 / 整机重启时有概率
+      # 整站打不开。此前 fleet-db/api/auth/backup 都写了 depends_on，唯独
+      # nginx 自己漏了，而 nginx 配置的注释还写着「由 depends_on 保证先起来」。
+      # 两个上游都要等（它们各自等 fleet-db 健康）。
+      - fleet-api
+      - fleet-auth
+    ports:
+      - "8000:80"
+    volumes:
+      - /vol1/docker/fleet/web:/usr/share/nginx/html:ro
+      - /vol1/docker/fleet/update:/srv/update:ro
+      - /vol1/docker/fleet/nginx/fleet.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [fleet-net]
+
+  fleet-backup:
+    image: postgres:16-alpine
+    container_name: fleet-backup
+    mem_limit: 64m
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    # 每天一次全库备份。比「直接 pg_dump 到文件」多做三件事，每件都有理由：
+    #   1. 写完先 pg_restore --list 自检 —— 「文件在、内容却是坏的」比没有备份更危险，
+    #      自检不过就改名 .bad 留着排查，绝不冒充成一份好备份。
+    #   2. 顺带导出角色（--roles-only）。恢复时没有角色 pg_restore 会大面积报错，
+    #      而角色是手动建的、不在任何一天的 pg_dump 里。
+    #   3. 保留 30 天。清理只针对本服务自己产出的 fleet-YYYY-MM-DD_*.dump / fleet-roles-*.sql，
+    #      手工放的 fleet.dump、pre-002-*.dump 不会被误删（那条 find 要求名字里有 `-20`）。
+    command:
+      - |
+        umask 077
+        OFFSITE=/backup-offsite
+        # 复制到异地云存储（/vol02 是 fnOS 挂的云存储，rclone/dav ⇒ 与本机 /vol1 物理无关）。
+        # 三道保险 —— 「以为备份了、其实没有」比没有备份更危险：
+        #   ① 哨兵文件：云存储断线时，宿主侧挂载点会**退化成空目录**。
+        #      若只判断 -d，cp 会把副本写进本机磁盘 —— 本地盘一挂，本地异地一起没。
+        #      故放一个 .fleet-offsite-ok 哨兵，读不到就拒绝写入（本次不复制并显式报错）。
+        #   ② cp 之后 cmp 逐字节比对，不一致就删掉异地那份坏副本。
+        #   ③ 失败只在日志里报错，**绝不删本地**（本地那份是最后的保障）。
+        copy_offsite() {
+          src="$$1"
+          [ -f "$$src" ] || return 0
+          name=$$(basename "$$src")
+          if [ ! -f "$$OFFSITE/.fleet-offsite-ok" ]; then
+            echo "[$$(date '+%F %T')] [警告] 异地目录不可用（哨兵文件缺失），本次未复制：$${name}"
+            return 1
+          fi
+          if cp -f "$$src" "$$OFFSITE/$$name" && cmp -s "$$src" "$$OFFSITE/$$name"; then
+            echo "[$$(date '+%F %T')] 异地已同步：$${name}"
+            return 0
+          fi
+          rm -f "$$OFFSITE/$$name"
+          echo "[$$(date '+%F %T')] [警告] 异地复制失败（不完整副本已删）：$${name}"
+          return 1
+        }
+
+        while true; do
+          stamp=$$(date +%F_%H%M)
+          dump="/backup/fleet-$${stamp}.dump"
+          roles="/backup/fleet-roles-$${stamp}.sql"
+          echo "[$$(date '+%F %T')] 开始备份 -> $${dump}"
+          if pg_dump -h fleet-db -U postgres -d fleet -Fc -f "$${dump}"; then
+            if pg_restore --list "$${dump}" > /dev/null 2>&1; then
+              echo "[$$(date '+%F %T')] 备份完成，自检通过：$$(du -h "$${dump}" | cut -f1)"
+              copy_offsite "$${dump}"
+            else
+              mv "$${dump}" "$${dump}.bad"
+              echo "[$$(date '+%F %T')] 自检失败！已改名 $${dump}.bad，请人工检查"
+            fi
+          else
+            echo "[$$(date '+%F %T')] pg_dump 失败，本次没有产出"
+          fi
+          if pg_dumpall -h fleet-db -U postgres --roles-only -f "$${roles}"; then
+            echo "[$$(date '+%F %T')] 角色已导出：$${roles}"
+            copy_offsite "$${roles}"
+          else
+            echo "[$$(date '+%F %T')] 角色导出失败（不影响库备份）"
+          fi
+          # 审计日志只留 12 个月 —— 001_schema.sql 里当时写着「清理由 fleet-backup 容器做」，
+          # 但这个容器里其实一直没有这一步（承诺没兑现）。audit_logs 每条都带 diff 的 jsonb，
+          # 只增不减会慢慢把 pgdata 撑满，而盘满的表现是「整个系统突然写不进任何数据」。
+          # ⚠️ 12 个月是**下限保护**：日志同时进每天的全量备份，真要追溯更早的可以翻 dump。
+          if psql -h fleet-db -U postgres -d fleet \
+               -c "DELETE FROM public.audit_logs WHERE created_at < now() - interval '12 months'"; then
+            echo "[$$(date '+%F %T')] 审计日志已清理（保留最近 12 个月）"
+          else
+            echo "[$$(date '+%F %T')] [警告] 审计日志清理失败（不影响备份本身）"
+          fi
+          # 本地保留 30 天（够回滚几次误操作）。
+          find /backup -name 'fleet-20*.dump' -mtime +30 -delete
+          find /backup -name 'fleet-roles-20*.sql' -mtime +30 -delete
+          find /backup -name '*.dump.bad' -mtime +30 -delete
+          # 异地保留 90 天 —— 云存储空间充裕（每天约 0.37 MB，90 天不到 35 MB），
+          # 而异地存在的意义正是「本地盘挂了 / 需要回到更早的时间点」，留短了就失去价值。
+          # -maxdepth 1 把 manual/（手工与迁移前快照）排除在自动清理之外。
+          find "$$OFFSITE" -maxdepth 1 -name 'fleet-20*.dump' -mtime +90 -delete
+          find "$$OFFSITE" -maxdepth 1 -name 'fleet-roles-20*.sql' -mtime +90 -delete
+          echo "[$$(date '+%F %T')] 本地 $$(ls -1 /backup/fleet-20*.dump 2>/dev/null | wc -l) 份 / 异地 $$(ls -1 "$$OFFSITE"/fleet-20*.dump 2>/dev/null | wc -l) 份自动备份"
+          echo "[$$(date '+%F %T')] 下次备份在 24 小时后"
+          sleep 86400
+        done
+    environment:
+      # dump 文件名/日志用宿主时区（此前是 UTC，文件名与实际生成时间差 8 小时，核对易绕晕）
+      TZ: Asia/Shanghai
+      PGPASSWORD: ${PG_SUPERUSER_PASSWORD}
+    volumes:
+      - /vol1/docker/fleet/backup:/backup
+      # 异地副本：fnOS 云存储（DAV）。实测容器普通 bind 即可读写（挂载带 allow_other，
+      # 且挂载发生在容器创建之前，无需 :rshared）。
+      - /vol02/1000-1-99d613b6/备份盘/车队管理系统:/backup-offsite
+    depends_on:
+      fleet-db:
+        condition: service_healthy
+    networks: [fleet-net]
+
+networks:
+  fleet-net:
+    driver: bridge

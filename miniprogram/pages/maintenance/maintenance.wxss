@@ -1,0 +1,8 @@
+/* 使用 app.wxss 中的台账通用样式 */
+.date-r { margin-left: auto; font-size: 22rpx; color: #8a94a6; }
+.k-blue { color: #1a73e8; background: #eef3fb; }
+.k-orange { color: #e8890c; background: #fdf3e7; }
+.k-teal { color: #0f9b8e; background: #e6f6f4; }
+.k-red { color: #d93025; background: #fdecea; }
+.k-purple { color: #7b3fd4; background: #f3ecfd; }
+.k-gray { color: #5f6b7a; background: #eef0f3; }

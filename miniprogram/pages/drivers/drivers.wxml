@@ -1,0 +1,26 @@
+<view class="page">
+  <view class="header">
+    <view class="title">驾驶员</view>
+    <view class="who">{{user.name || '用户'}} · 共 {{rows.length}} 人</view>
+  </view>
+  <view wx:if="{{loading}}" class="state">加载中…</view>
+  <view wx:elif="{{error}}" class="state err">
+    <text>{{error}}</text>
+    <text class="retry" bindtap="load">点击重试</text>
+  </view>
+  <view wx:elif="{{rows.length === 0}}" class="state">暂无驾驶员档案</view>
+  <view wx:else class="list">
+    <view wx:for="{{rows}}" wx:key="id" class="item">
+      <view class="item-top">
+        <text class="plate">{{item.name}}</text>
+        <text wx:if="{{item.licenseType}}" class="kind">{{item.licenseType}}</text>
+        <text class="state {{item.stateCls}}">{{item.stateText}}</text>
+      </view>
+      <view class="row"><text class="k">驾驶证到期</text><text class="v">{{item.licenseExpiry}}</text></view>
+      <view wx:if="{{item.birthMonth !== '—'}}" class="row"><text class="k">出生年月</text><text class="v">{{item.birthMonth}}</text></view>
+      <view wx:if="{{item.hireDate !== '—'}}" class="row"><text class="k">入职时间</text><text class="v">{{item.hireDate}}</text></view>
+      <view wx:if="{{item.note}}" class="note">{{item.note}}</view>
+    </view>
+  </view>
+  <view class="tip">下拉刷新</view>
+</view>

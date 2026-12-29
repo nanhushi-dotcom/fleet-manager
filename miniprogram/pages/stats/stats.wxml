@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="header">
+    <view class="title">统计概览</view>
+    <view class="who">{{user.name || '用户'}}</view>
+  </view>
+  <view wx:if="{{loading}}" class="state">加载中…</view>
+  <view wx:elif="{{error}}" class="state err">
+    <text>{{error}}</text>
+    <text class="retry" bindtap="load">点击重试</text>
+  </view>
+  <view wx:else>
+    <view class="section-title">台账总数</view>
+    <view class="grid">
+      <view wx:for="{{cards}}" wx:key="label" class="grid-item">
+        <text class="grid-num">{{item.value}}</text>
+        <text class="grid-label">{{item.label}}</text>
+      </view>
+    </view>
+    <view class="section-title">车辆状态分布 · 共 {{statusTotal}} 辆</view>
+    <view class="card">
+      <view wx:for="{{statusRows}}" wx:key="label" class="dist-row">
+        <text class="dist-label">{{item.label}}</text>
+        <view class="bar-wrap"><view class="bar" style="width: {{statusTotal ? item.value * 100 / statusTotal : 0}}%"></view></view>
+        <text class="dist-value">{{item.value}}</text>
+      </view>
+      <view wx:if="{{statusRows.length === 0}}" class="state">暂无车辆</view>
+    </view>
+  </view>
+  <view class="tip">下拉刷新</view>
+</view>

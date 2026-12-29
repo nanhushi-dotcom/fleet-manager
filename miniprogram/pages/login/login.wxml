@@ -1,0 +1,25 @@
+<view class="page">
+  <view class="brand">
+    <view class="logo">车</view>
+    <view class="title">车队管理</view>
+    <view class="subtitle">院前急救 · 内部使用</view>
+  </view>
+
+  <view class="card">
+    <view class="field">
+      <text class="label">姓名 / 邮箱</text>
+      <input class="input" value="{{login}}" bindinput="onLoginInput" placeholder="请输入姓名或邮箱" placeholder-class="ph" auto-capitalize="none" />
+    </view>
+    <view class="field">
+      <text class="label">密码</text>
+      <view class="pwd-row">
+        <input class="input" value="{{password}}" bindinput="onPasswordInput" password="{{!showPassword}}" placeholder="请输入密码" placeholder-class="ph" />
+        <text class="pwd-toggle" bindtap="togglePassword">{{showPassword ? '隐藏' : '显示'}}</text>
+      </view>
+    </view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <button class="submit" loading="{{loading}}" disabled="{{loading}}" bindtap="onSubmit">登录</button>
+  </view>
+
+  <view class="foot">使用院内账号登录 · 账号问题请联系管理员</view>
+</view>

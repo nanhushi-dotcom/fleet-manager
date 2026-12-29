@@ -1,0 +1,1021 @@
+:root {
+  --brand: #2f6df6;
+  --brand-dark: #1e50c8;
+  --bg: #f4f6fb;
+  --panel: #ffffff;
+  --sidebar: #131a2b;
+  --sidebar-muted: #8996b3;
+  --text: #1b2333;
+  --text-muted: #6b7691;
+  --border: #e3e8f2;
+  --ok-bg: #e7f7ef;
+  --ok-fg: #0f7a4d;
+  --warn-bg: #fef3e2;
+  --warn-fg: #a8620a;
+  --info-bg: #e8f0ff;
+  --info-fg: #2454c7;
+  --danger-bg: #fdecec;
+  --danger-fg: #c0392b;
+  /* 所属站点标识色（site-1 本部院区 / site-2 太白湖院区）。
+     色相刻意与上面的 ok 绿、warn 橙、info 蓝错开 —— 车辆列表里「站点」和「状态」
+     两列相邻，撞色就白加了。改这里即同时改网页版与安卓版（同一份 CSS）。 */
+  --site-1-bg: #efe9ff;
+  --site-1-fg: #5b3fc4;
+  --site-2-bg: #e2f5f7;
+  --site-2-fg: #0d7280;
+  /* 保养维修类型的标识色（kind-1…kind-5 = 保养 / 维修 / 年检 / 事故 / 换胎）。
+     与站点、状态同样是**独立色表** —— 类型徽标会出现在维保台账与仪表盘的列表里，
+     同一屏可能同时有站点徽标（紫 / 青）和状态徽标（绿 / 橙 / 蓝），
+     共用一张表迟早撞色。对应关系写在 src/types.ts 的 MAINTENANCE_KIND_TONE。
+     改这里即同时改网页版与安卓版（同一份 CSS）。 */
+  --kind-1-bg: #e8efff; /* 保养 */
+  --kind-1-fg: #2a4ec4;
+  --kind-2-bg: #fdeee0; /* 维修 */
+  --kind-2-fg: #a4580c;
+  --kind-3-bg: #e6f7f2; /* 年检 */
+  --kind-3-fg: #0d7a63;
+  --kind-4-bg: #fdebeb; /* 事故 */
+  --kind-4-fg: #b93431;
+  --kind-5-bg: #f0eaff; /* 换胎 */
+  --kind-5-fg: #6136c9;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(19, 26, 43, 0.06), 0 8px 24px -12px rgba(19, 26, 43, 0.18);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* ------------------------------------------------------------ 通用控件 */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  /* 「下载安卓版」是个 <a>（要能直接触发浏览器下载、能右键另存），
+     靠这条去掉链接默认下划线，让它和相邻的 button 长得一模一样 */
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) { background: var(--brand-dark); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn.ghost { background: #fff; color: var(--text); border-color: var(--border); }
+.btn.ghost:hover:not(:disabled) { background: #f7f9fd; }
+.btn.danger { background: var(--danger-fg); }
+.btn.danger:hover:not(:disabled) { background: #a52f22; }
+.btn.sm { padding: 5px 10px; font-size: 13px; border-radius: 7px; }
+.btn.block { width: 100%; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > label { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+.field .hint { font-size: 12px; color: var(--text-muted); }
+.field .err { font-size: 12px; color: var(--danger-fg); }
+
+.input, .select, .textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input:focus, .select:focus, .textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(47, 109, 246, 0.14);
+}
+.textarea { min-height: 76px; resize: vertical; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.badge.ok { background: var(--ok-bg); color: var(--ok-fg); }
+.badge.warn { background: var(--warn-bg); color: var(--warn-fg); }
+.badge.info { background: var(--info-bg); color: var(--info-fg); }
+.badge.muted { background: #eef1f7; color: var(--text-muted); }
+.badge.danger { background: var(--danger-bg); color: var(--danger-fg); }
+.badge.site-1 { background: var(--site-1-bg); color: var(--site-1-fg); }
+.badge.site-2 { background: var(--site-2-bg); color: var(--site-2-fg); }
+/* 维保类型（保养 / 维修 / 年检 / 事故 / 换胎）—— 对应关系见 types.ts 的 MAINTENANCE_KIND_TONE */
+.badge.kind-1 { background: var(--kind-1-bg); color: var(--kind-1-fg); }
+.badge.kind-2 { background: var(--kind-2-bg); color: var(--kind-2-fg); }
+.badge.kind-3 { background: var(--kind-3-bg); color: var(--kind-3-fg); }
+.badge.kind-4 { background: var(--kind-4-bg); color: var(--kind-4-fg); }
+.badge.kind-5 { background: var(--kind-5-bg); color: var(--kind-5-fg); }
+
+/* ------------------------------------------------------------ 登录页 */
+
+.auth-wrap {
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  background: var(--bg);
+}
+.auth-hero {
+  position: relative;
+  padding: 56px;
+  background: linear-gradient(150deg, #16203a 0%, #1f3a86 55%, #2f6df6 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.auth-hero h1 { font-size: 34px; line-height: 1.25; margin: 0 0 14px; letter-spacing: -0.5px; }
+.auth-hero p { color: #c6d4f5; margin: 0; max-width: 380px; }
+.auth-hero .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; }
+.auth-hero .logo i {
+  width: 30px; height: 30px; border-radius: 9px;
+  background: rgba(255,255,255,0.16);
+  display: grid; place-items: center; font-style: normal; font-size: 16px;
+}
+.auth-hero ul { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 10px; color: #dbe5fb; }
+.auth-hero ul li::before { content: "✓"; color: #8ff0c4; margin-right: 8px; font-weight: 700; }
+
+.auth-panel {
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+.auth-card h2 { margin: 0 0 4px; font-size: 20px; }
+.auth-card .sub { color: var(--text-muted); margin: 0 0 18px; font-size: 13px; }
+
+.tabs { display: flex; gap: 4px; background: #f1f4fa; border-radius: 10px; padding: 4px; margin-bottom: 20px; }
+.tabs button {
+  flex: 1; padding: 7px 6px; border: 0; border-radius: 7px; background: transparent;
+  color: var(--text-muted); cursor: pointer; font-weight: 500; font-size: 13px;
+  transition: background 0.15s, color 0.15s;
+}
+.tabs button.active { background: #fff; color: var(--brand); box-shadow: 0 1px 3px rgba(19,26,43,0.1); }
+
+.seg { display: flex; gap: 16px; margin-bottom: 16px; }
+.seg button {
+  border: 0; background: none; padding: 0 0 6px; cursor: pointer;
+  color: var(--text-muted); border-bottom: 2px solid transparent; font-size: 13px;
+}
+.seg button.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 500; }
+
+.form-stack { display: grid; gap: 14px; }
+.row-inline { display: flex; gap: 8px; }
+.row-inline .input { flex: 1; }
+
+.notice {
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.notice.error { background: var(--danger-bg); color: var(--danger-fg); }
+.notice.ok { background: var(--ok-bg); color: var(--ok-fg); }
+.notice.info { background: var(--info-bg); color: var(--info-fg); }
+.notice.warn { background: var(--warn-bg); color: var(--warn-fg); }
+
+/* 开关：系统管理里的注册开关 */
+.switch { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; cursor: pointer; }
+.switch .track {
+  position: relative; flex: none; width: 44px; height: 24px;
+  border-radius: 999px; background: #cbd5e6; transition: background 0.18s;
+}
+.switch .track::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(19, 26, 43, 0.28);
+  transition: transform 0.18s;
+}
+.switch.on .track { background: var(--brand); }
+.switch.on .track::after { transform: translateX(20px); }
+.switch:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.divider { display: flex; align-items: center; gap: 12px; color: var(--text-muted); font-size: 12px; margin: 20px 0; }
+.divider::before, .divider::after { content: ""; height: 1px; background: var(--border); flex: 1; }
+
+.wechat-btn {
+  width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 9px 16px; border-radius: 8px; border: 1px solid #d5e6d5;
+  background: #f4fbf5; color: #1a9c4c; font-weight: 500; cursor: pointer;
+}
+.wechat-btn:hover:not(:disabled) { background: #eaf7ee; }
+.wechat-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ------------------------------------------------------------ 应用外壳 */
+
+.shell { display: grid; grid-template-columns: 224px 1fr; min-height: 100%; }
+
+.sidebar {
+  background: var(--sidebar);
+  color: #fff;
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sidebar .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; padding: 0 8px 18px; }
+.sidebar .brand i {
+  width: 28px; height: 28px; border-radius: 8px; background: var(--brand);
+  display: grid; place-items: center; font-style: normal;
+}
+.nav { display: grid; gap: 4px; }
+.nav-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 8px;
+  color: var(--sidebar-muted); text-decoration: none; font-size: 14px;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.nav-link.active { background: var(--brand); color: #fff; }
+.sidebar .spacer { flex: 1; }
+.sidebar .who { padding: 10px 12px; border-top: 1px solid rgba(255,255,255,0.09); font-size: 12px; color: var(--sidebar-muted); }
+/* 用户名做成通往账号设置的链接：字号颜色沿用原来那行，hover 才加下划线，避免常态就毛躁 */
+.sidebar .who .who-link { display: block; color: #fff; font-size: 13px; font-weight: 500; margin-bottom: 6px; word-break: break-all; text-decoration: none; }
+.sidebar .who .who-link:hover { text-decoration: underline; }
+.sidebar .who .who-arrow { color: var(--sidebar-muted); margin-left: 4px; }
+
+.main { padding: 26px 30px 48px; min-width: 0; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.page-head h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.3px; }
+.page-head p { margin: 0; color: var(--text-muted); font-size: 13px; }
+.head-actions { display: flex; gap: 8px; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.card-head { padding: 16px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-head h3 { margin: 0; font-size: 15px; }
+.card-body { padding: 18px; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.stat {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px 18px; box-shadow: var(--shadow);
+}
+.stat .k { color: var(--text-muted); font-size: 13px; margin-bottom: 8px; }
+.stat .v { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
+.stat .v small { font-size: 13px; font-weight: 400; color: var(--text-muted); margin-left: 4px; }
+
+/* 保费总计：费用统计页里替代原来「按险种 / 按保险公司」两张卡 */
+.premium-total { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.premium-total .v { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+
+/* 桌面保持两列原样（1.35fr : 1fr）。
+   ⚠️ 这个比例在桌面上**只是名义上的** —— 第二列里若有 nowrap 表格，轨道会被内容撑宽
+   （1fr 等价于 minmax(auto, 1fr)，auto 的最小尺寸取子项的 min-content），第一列随之被压缩。
+   一直如此，且桌面宽度下永不溢出（桌面布局的容器最窄 ≥696px，放得下那几个表格），
+   所以**不动它**。手机端的溢出问题在下面 980px 的媒体查询里单独修。 */
+.grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { font-size: 12px; color: var(--text-muted); font-weight: 500; background: #fafbfe; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: #fafbfe; }
+/* 数字列统一居中（表头与单元格用同一个类，保证两者对齐方式一致）；
+   tabular-nums 让各数字等宽，多行之间不会因字宽不同而抖动 */
+td.num, th.num { text-align: center; font-variant-numeric: tabular-nums; }
+td.actions { text-align: right; }
+.cell-sub { color: var(--text-muted); font-size: 12px; }
+
+/* -------------------------------------------------------- 11 列宽表（维保台账）
+ * 桌面窄窗口下 11 列放不下，最右「操作」列会被挤出可视区 —— 横向滚动条在
+ * 表格底部、肉眼几乎看不见，表现为「后面的按钮不见了」。
+ * 2026-12-17 二次收紧：经办人最多 3 字、附件只留「附件N」，都压到几个字符；
+ * 操作列改成「编辑 / 删除」两个文字链接（去掉按钮边框底色）；其余列统一收紧
+ * 内边距，省下的宽度尽量给「项目」列。
+ * ⚠️ 只在 ≥981px 生效：≤980px 手机/窄屏走 .table-cards 卡片化，那些列要
+ *    完整换行显示，绝不能被这里的 nowrap/ellipsis 影响。 */
+@media (min-width: 981px) {
+  .wide-table th, .wide-table td { padding: 6px 8px; }
+
+  /* 长文本列统一省略，悬停 title 看全文。
+     服务商 / 经办人 / 附件压到最小，项目列尽量宽。 */
+  .wide-table .col-vendor .cell,
+  .wide-table .col-handler .cell,
+  .wide-table .col-attach .cell,
+  .wide-table .col-note .cell {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wide-table .col-vendor .cell { max-width: 76px; }
+  /* 经办人：中文姓名最多 3 字，3.2em 足够，title 兜住超长值 */
+  .wide-table .col-handler .cell { max-width: 3.2em; }
+  /* 附件：「附件N」，几个字符 */
+  .wide-table .col-attach .cell { max-width: 3.8em; }
+  /* 项目列吃掉剩余宽度，尽量多显示。
+     ⚠️ 限宽必须加在 <td> 上、让 .cell 铺满 td —— 不能像其它列那样把 max-width
+     加在 .cell 上：table{width:100%} 会把富余宽度分给这个唯一能伸缩的列，
+     td 被撑宽但 .cell 卡在固定宽度就截断，右边留一大片空白（2026-12-17 截图红框）。
+     这里给 td 一个百分比宽度参与分配，.cell 填满它并省略超长文本。 */
+  .wide-table td.col-note { width: 30%; }
+  .wide-table .col-note .cell { width: 100%; max-width: none; }
+
+  /* 冻结列宽度：操作列要放下「编辑/删除」两个 .btn.sm，附件列放一个。
+     附件、编辑、删除都保持 ghost 按钮样式（用户 2026-12-17 确认：按钮更好看）。
+     ⚠️ 只改这一个变量，两列宽度与偏移会同步，别在下方写死数字。 */
+  .wide-table { --op-col-w: 116px; }
+
+  /* 操作列冻结在最右；sticky 元素必须有不透明背景，否则横滚时下方内容透上来；
+     hover 行也要单独给同色背景，否则冻结列在高亮行上露馅。 */
+  .wide-table th.actions, .wide-table td.actions {
+    position: sticky;
+    right: 0;
+    z-index: 3;
+    width: var(--op-col-w);
+    background: var(--panel);
+    box-shadow: -3px 0 8px -3px rgba(19, 26, 43, 0.16);
+  }
+  .wide-table thead th.actions { background: #fafbfe; }
+  .wide-table tbody tr:hover td.actions { background: #fafbfe; }
+
+  /* 附件列冻结在操作列左侧（right = 操作列宽），横向滚动时两列都常驻。
+     ⚠️ 只读用户没有操作列（表中不渲染 th/td.actions），附件列改贴最右 right:0。 */
+  .wide-table th.col-attach, .wide-table td.col-attach {
+    position: sticky;
+    right: var(--op-col-w);
+    z-index: 2;
+    background: var(--panel);
+  }
+  .wide-table table:not(:has(.actions)) th.col-attach,
+  .wide-table table:not(:has(.actions)) td.col-attach { right: 0; }
+  .wide-table thead th.col-attach { background: #fafbfe; }
+  .wide-table tbody tr:hover td.col-attach { background: #fafbfe; }
+}
+
+.empty { padding: 46px 20px; text-align: center; color: var(--text-muted); }
+.empty .icon { font-size: 30px; opacity: 0.5; margin-bottom: 8px; }
+
+.toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.toolbar .input { max-width: 240px; }
+/* 范围下拉（最近 12 个月 / 全部年份）：与日期框同宽，别让它抢了搜索框的位置 */
+.toolbar .select { max-width: 168px; }
+/* 日期区间筛选：日期框不需要搜索框那么宽 */
+.toolbar .input.date-field { max-width: 168px; }
+
+/* 数据备份卡片：按钮与说明文字同一行，窄屏自动换行 */
+.backup-actions { display: flex; align-items: center; gap: 12px; margin: 16px 0 12px; flex-wrap: wrap; }
+
+/* 只读用户：邮箱 + 备注 + 按钮同一行，窄屏自动换行（与 .backup-actions 同形） */
+.viewer-form { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; flex-wrap: wrap; }
+.viewer-form .input { max-width: 260px; }
+
+.alert-list { display: grid; gap: 10px; }
+.alert-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; }
+.alert-item .t { font-weight: 500; }
+/* 「车辆状态分布」里车牌号后面的站点徽标：JSX 换行处的空白会被丢掉，
+   间距只能由 CSS 给。选择器写成 .t .badge 是为了不波及另外两张提醒卡片
+   —— 那两处的 badge 是 .t 的兄弟节点，不在 .t 里面，天然不受影响。 */
+.alert-item .t .badge { margin-left: 8px; }
+.alert-item .d { font-size: 12px; color: var(--text-muted); }
+
+/* 「车辆状态分布」按院区分列（2026-10-20）：桌面左本部、右太白湖，两列并排能对着看。
+   ⚠️ 列顺序由页面里的数据顺序决定（先本部组、再太白湖组），**不靠 CSS order** ——
+      ≤980px 退化成一列时，DOM 顺序天然就是「本部全部 → 太白湖全部」。
+   轨道写 minmax(0, 1fr)：一半宽里若有 nowrap 内容，普通 1fr 会被 min-content 撑破（同 .grid-2 的坑）。 */
+/* 列数跟随站点名单（app_settings.sites）动态变：auto-fit 让 2 个站点两列均分、
+   3 个站点各占一列、1 个站点占满整行 —— 不用为列数改 CSS。 */
+.site-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+/* align-content: start —— 两列车数不等时，卡片不会被拉成等高、间距也不会被撑开 */
+.site-col { display: grid; gap: 10px; align-content: start; }
+.site-col-head { display: flex; align-items: center; gap: 8px; }
+.site-col-head .cell-sub { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* 「车辆状态分布」折叠开关（仅 APK）：整行可点，默认收起。
+   .site-col-toggle 同时带 .site-col-head，桌面网页版不会渲染它，互不干扰。 */
+.site-col-toggle {
+  width: 100%; padding: 10px 12px; margin: 0;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 9px;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+  box-shadow: var(--shadow);
+}
+.site-col-toggle:hover { border-color: var(--brand); }
+.site-col-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.site-col-toggle-label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+/* 状态摘要挤在徽标与「N 辆」之间；去重后 .cell-sub 的 margin-left:auto 把它推到右侧，
+   摘要直接跟在车牌徽标后面，一眼能读出「正常2 · 维修1」 */
+.site-col-toggle .cell-sub { margin-left: 0; white-space: nowrap; }
+.site-col-summary { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.site-col-chevron { margin-left: auto; padding-left: 8px; color: var(--text-muted); font-size: 13px; }
+.card-head-actions { display: flex; align-items: center; gap: 8px; }
+
+/* 仪表盘底部「口径说明」展开开关（仅 APK 渲染）：一段灰字链接，点开才显示三段说明。
+   网页版不渲染 .dash-notes，这段样式对它没有影响。 */
+.dash-notes { margin-top: 14px; }
+.dash-notes-toggle {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 4px 0; margin: 0; background: none; border: 0;
+  color: var(--brand); font: inherit; font-size: 13px; cursor: pointer;
+}
+.dash-notes-toggle:hover { text-decoration: underline; }
+.dash-notes-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.dash-notes-toggle .site-col-chevron { margin-left: 2px; padding-left: 2px; color: inherit; }
+
+/* ============================================================ 费用统计
+ *
+ * 两种条形图，都不引第三方图表库：
+ *   .bars / .bar-col-*  —— 竖向柱状图（月度趋势，横轴是时间）
+ *   .bar-row            —— 横向条形（维度对比，项目名长短不一）
+ * 柱状图的轨道高度写死成像素（不是百分比）：子元素的 height % 需要一个
+ * 已解析的父高度，靠 flex 撑出来的高度在某些浏览器里算不出百分比。
+ */
+.bars { display: flex; gap: 6px; align-items: flex-end; overflow-x: auto; padding-bottom: 2px; }
+.bar-col { flex: 1 1 30px; min-width: 26px; display: flex; flex-direction: column; }
+.bar-col-track { height: 150px; display: flex; align-items: flex-end; background: #f5f7fc; border-radius: 6px; overflow: hidden; }
+.bar-col-fill { width: 100%; background: linear-gradient(180deg, #7ea6ff, var(--brand)); border-radius: 6px 6px 0 0; }
+.bar-col-label { text-align: center; font-size: 11px; color: var(--text-muted); margin-top: 6px; white-space: nowrap; }
+/* 区间超过 12 个月时月号会重复，标签改写 YY-MM（如 25-11），比单写「11」宽一截；
+   不给够宽度的话 nowrap 的标签会压到隔壁柱子上（放不下就横向滚动，.bars 已设 overflow-x） */
+.bars.axis-year .bar-col { min-width: 34px; }
+
+.bar-row { display: grid; grid-template-columns: minmax(76px, 1fr) 1.8fr auto; gap: 10px; align-items: center; padding: 5px 0; }
+.bar-row .k { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-row .track { height: 9px; background: #eef2fa; border-radius: 6px; overflow: hidden; }
+.bar-row .fill { display: block; height: 100%; background: var(--brand); border-radius: 6px; }
+.bar-row .v { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar-row .v em { color: var(--text-muted); font-style: normal; font-size: 12px; }
+
+/* 普通项目符号列表：默认 <ul> 的左缩进配这个页面太深 */
+.plain-list { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-muted); display: grid; gap: 7px; }
+.plain-list strong { color: var(--text); font-weight: 500; }
+
+/* 快捷录入：仪表盘顶部一排入口，点了跳到对应页并自动弹新增表单。
+   常规是桌面四列一排；手机端在下面的媒体查询里改成两列两行的大按钮 */
+.quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.quick-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 15px 12px;
+  border: 1px solid var(--border); border-radius: 12px;
+  background: #fafbfe; color: var(--text); text-decoration: none;
+  font-size: 14px; font-weight: 500;
+  transition: background 0.15s, border-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.quick-btn:hover { background: #f1f5ff; border-color: #c7d7fb; }
+.quick-btn i { font-size: 19px; color: var(--brand); font-style: normal; line-height: 1; }
+
+/* 只有两个人口时的「双大按钮」：各占一半、加大一档。
+   入口少了就别沿用四列网格 —— 两个小按钮挤在半排里反而寒酸 */
+.quick-grid.pair { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.quick-grid.pair .quick-btn { padding: 22px 12px; gap: 10px; font-size: 15px; border-radius: 14px; }
+.quick-grid.pair .quick-btn i { font-size: 26px; }
+
+/* ------------------------------------------------------------ 弹层 / 提示 */
+
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(19, 26, 43, 0.42);
+  display: grid; place-items: center; padding: 20px; z-index: 50;
+}
+.modal {
+  width: 100%; max-width: 520px; max-height: 88vh; overflow: auto;
+  background: #fff; border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(19,26,43,0.45);
+}
+.modal-head { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.modal-head h3 { margin: 0; font-size: 16px; }
+.modal-body { padding: 20px; }
+.modal-foot { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+/* 导入错误明细这类表格需要更宽的可视区 */
+.modal-wide { max-width: 900px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid .span-2 { grid-column: 1 / -1; }
+
+/* ------------------------------------------------------------ 附件 / 票据 */
+
+/* 面板：多数时候嵌在「编辑」弹层里，也可独立成一层。
+   预览刻意做成**行内展开**（理由见 AttachmentPanel 的注释），
+   所以列表项是网格，展开的 .attach-preview 横跨整行。 */
+.attach { border-top: 1px solid var(--border); padding-top: 14px; }
+.attach-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.attach-head strong { font-size: 14px; }
+.attach-head .btn { margin-left: auto; }
+.attach .notice { margin: 10px 0 0; }
+
+.attach-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.attach-list > li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px; align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: 10px; background: #fafbfe;
+}
+/* 类型方块：图片「图」/ PDF「PDF」/ 其它取扩展名，让人一眼知道点开是什么 */
+.attach-icon {
+  width: 34px; height: 34px; border-radius: 8px;
+  display: grid; place-items: center;
+  background: #e8effc; color: var(--brand);
+  font-size: 11px; font-weight: 600;
+}
+.attach-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.attach-file { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-ops { display: flex; gap: 6px; }
+.attach-preview { grid-column: 1 / -1; padding-top: 8px; border-top: 1px dashed var(--border); }
+.attach-preview img { display: block; max-width: 100%; max-height: 58vh; border-radius: 8px; }
+.attach-preview .cell-sub { margin: 0; }
+
+/* ------------------------------------------------------------ 导入弹层 */
+
+.import-summary { display: grid; gap: 6px; margin-bottom: 14px; }
+.import-summary strong { font-variant-numeric: tabular-nums; }
+.import-pick { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.import-busy { display: flex; align-items: center; gap: 12px; padding: 22px 0; color: var(--text-muted); }
+/* 错误明细：原值/原因可能很长，允许换行，否则宽表会把弹层撑出横向滚动条 */
+.issue-list { max-height: 320px; overflow: auto; border: 1px solid var(--border); border-radius: 9px; }
+.issue-list table td, .issue-list table th { white-space: normal; word-break: break-word; vertical-align: top; }
+.issue-list table { table-layout: fixed; }
+
+.icon-btn { border: 0; background: none; cursor: pointer; color: var(--text-muted); font-size: 20px; line-height: 1; padding: 0 4px; }
+.icon-btn:hover { color: var(--text); }
+
+.toast-host { position: fixed; right: 22px; bottom: 22px; display: grid; gap: 10px; z-index: 80; }
+.toast {
+  padding: 11px 16px; border-radius: 9px; background: #131a2b; color: #fff;
+  box-shadow: 0 12px 30px -10px rgba(19,26,43,0.5); font-size: 13px; max-width: 340px;
+  animation: toast-in 0.18s ease-out;
+}
+.toast.error { background: var(--danger-fg); }
+.toast.ok { background: #0f7a4d; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.splash { min-height: 100%; display: grid; place-items: center; color: var(--text-muted); gap: 12px; }
+.spinner {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 3px solid var(--border); border-top-color: var(--brand);
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================================ 用户管理与审计日志
+ *
+ * 两块都在「系统管理」页，样式一并放在这里。
+ * 审计日志刻意不用表格：一条日志的「变更明细」长短差得很远（改个备注是一行文本，
+ * 改一张保单是十几个字段），表格会把列宽撑得没法看。
+ */
+
+/* 角色图例：三个徽标 + 一句话说明 */
+.role-legend { display: grid; gap: 8px; margin: 14px 0 4px; }
+.role-legend-item { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+/* 徽标等宽：三个角色的字数不同（管理员/录入员/只读），不等宽会参差不齐 */
+.role-legend-item .badge { flex: none; min-width: 58px; justify-content: center; }
+
+/* 卡片内的小标题（「待建号的驾驶员」这类），比 card-head 轻一档 */
+.sub-title { margin: 0 0 10px; font-size: 13px; font-weight: 600; }
+
+.audit-filter { display: flex; gap: 10px; align-items: center; margin: 0 0 14px; flex-wrap: wrap; }
+.audit-filter .input { max-width: 200px; }
+.audit-filter .select { max-width: 150px; }
+
+.audit-list { display: grid; gap: 8px; }
+.audit-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px;
+}
+.audit-item.wide { flex-direction: column; gap: 6px; }
+/* 时间列定宽 + 等宽数字：多行之间左边界对齐，扫读时不会跳 */
+.audit-item .when {
+  flex: none; width: 128px; font-size: 12px; color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.audit-item .body { flex: 1; min-width: 0; }
+.audit-item .body .sum { font-weight: 500; word-break: break-word; }
+.audit-item .body .who { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.audit-item .tail { flex: none; }
+
+/* 变更明细：字段名 + 原值 → 新值 */
+.audit-diff { margin-top: 8px; display: grid; gap: 5px; }
+.audit-diff-row { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 12.5px; }
+.audit-diff-row .k { flex: none; min-width: 88px; color: var(--text-muted); }
+/* 原值划掉 + 新值加粗：与「修改前后」的语义对应，不靠颜色区分 */
+.audit-diff-row .before { color: var(--text-muted); text-decoration: line-through; word-break: break-word; }
+.audit-diff-row .arrow { color: var(--text-muted); }
+.audit-diff-row .after { font-weight: 500; word-break: break-word; }
+
+/* 页码分页条：上一页 / 区间 / 下一页。窄屏允许换行，免得挤成一坨 */
+.audit-more {
+  display: flex; justify-content: center; align-items: center;
+  flex-wrap: wrap; gap: 12px; padding: 14px 0 4px;
+}
+/* 翻页期间把旧内容压暗一点：请求返回前 rows 还是上一页的，
+   不加这个提示，那几十毫秒里「第 6–10 条 · 第 2 页」配着第 1 页的内容会显得自相矛盾 */
+.audit-list.is-loading { opacity: .55; transition: opacity .12s ease; }
+
+@media (max-width: 980px) {
+  .auth-wrap { grid-template-columns: 1fr; }
+  .auth-hero { display: none; }
+  /* ★ 手机端 shell 变单列后，sidebar / main 各占一个隐式 grid 行。容器有
+   * min-height: 100%，页面内容不足一屏时（典型：保险页空列表、只有一张空状态卡）
+   * 多出的空间会被 grid 默认的 align-content: stretch **均分给两行** —— 顶栏那行
+   * 也被拉高一两百像素，flex-wrap 的菜单在拉伸行内居中，于是 logo 上下、菜单
+   * 上下各空出一大截（2026-11-08 用户报的「保险管理没有保单时标题上方大空白」，
+   * 车辆页内容长、超一屏，所以看不出来）。手机端顶栏 sticky 贴顶，行高永远取
+   * 内容自然高即可；桌面端（两列单行）不经过这条规则，侧栏仍由 stretch 拉满全高。 */
+  .shell { grid-template-columns: 1fr; align-content: start; }
+  .sidebar { flex-direction: row; overflow-x: auto; align-items: center; padding: 12px; }
+  .sidebar .brand { padding: 0 12px 0 6px; }
+  .sidebar .spacer, .sidebar .who { display: none; }
+  .nav-link { white-space: nowrap; }
+  .main { padding: 18px 16px 40px; }
+  /* ★ 单列时轨道必须写 minmax(0, 1fr)，并给子项 min-width: 0 —— 两个都要，缺一个就漏：
+   *   ① 轨道写 1fr = minmax(auto, 1fr)，auto 的最小尺寸取**子项的内容宽度**（min-content）
+   *   ② 子项自身的 min-width: auto 也会让它溢出轨道
+   * 子项是 .card，里面装着 .table-wrap > table，而 th/td 是 white-space: nowrap ⇒
+   * 表格的 min-content ≈ 所有列不换行并排的总宽（约 456px），比手机屏幕宽。于是整列被撑开，
+   * **同一轨道上的几张卡一起变宽**并溢出屏幕，.table-wrap 的 overflow-x: auto 反而不生效。
+   * 堵住这两处后，表格改为在**卡片内部**左右滑动，卡片正好铺满屏幕。
+   *
+   * 2026-10-14 用户报的「安卓费用统计页，油料费用按车辆 / 用油分析按车辆 这两个卡片太宽」
+   * 正是这个：那两张卡同处一个单列轨道，其中「用油分析」那张带 4 列 nowrap 表格 ⇒ 两张一起
+   * 变宽（所以报的是「这两个」）。同页另外几组 .grid-2 里都是 BreakdownCard，其 .bar-row .k
+   * 带 overflow: hidden（自动最小尺寸归 0）⇒ min-content 很小，所以那些卡看着正常。
+   * 实测（390px 视口）：修复前整页 474px 宽、卡片 459.7px 出屏；修复后 390px、卡片 362px。 */
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .grid-2 > * { min-width: 0; }
+  /* 「车辆状态分布」两列 → 一列（手机/平板）：顺序即 DOM 顺序，本部在前、太白湖在后 */
+  .site-columns { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+
+/* ============================================================ 手机端（≤720px）
+ *
+ * 断点说明：980px 是「平板 / 桌面」切换（侧栏变横条），720px 以下才真正没有
+ * 横向空间摆 9–11 列的表格，所以卡片化放在这个更小的断点上。
+ *
+ * 表格卡片化的实现约定（重要，改动页面时必须遵守）：
+ *   业务表格的单元格一律用 <Td label="列名"> 渲染，列名写进 data-label；
+ *   桌面端完全不读 data-label（行为零变化），窄屏下用 ::before 把列名补回来。
+ *   业务页在 .table-wrap 上追加 .table-cards 来开启卡片化 —— 仪表盘那张
+ *   4 列的小表不开（它放得下，横滚即可），导入错误明细表也不开。
+ */
+
+@media (max-width: 720px) {
+  /* ------------------------------------------------------------ 基础触控 */
+  /* 16px 是输入框字号的底线：iOS Safari 对更小的输入框聚焦时会整页放大 */
+  .input, .select, .textarea { font-size: 16px; padding: 11px 13px; border-radius: 10px; }
+  .btn { padding: 11px 16px; font-size: 15px; border-radius: 9px; }
+  .btn.sm { padding: 9px 13px; font-size: 13.5px; }
+  .badge { padding: 3px 10px; }
+  /* 去掉安卓点按时的灰色高亮块，手感更接近原生应用 */
+  .btn, .nav-link, .icon-btn, .quick-btn { -webkit-tap-highlight-color: transparent; }
+
+  /* ------------------------------------------------------------ 顶栏（原侧栏） */
+  /* 粘在顶部：切页面不用滚回最上面；横向滚动但藏起滚动条，少一条视觉噪音 */
+  .sidebar {
+    position: sticky; top: 0; z-index: 40;
+    padding: 10px 12px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sidebar::-webkit-scrollbar { display: none; }
+  .sidebar .brand { padding: 0 10px 0 6px; font-size: 14px; gap: 8px; }
+  .sidebar .brand i { width: 22px; height: 22px; border-radius: 6px; font-size: 12px; }
+  .nav-link { padding: 8px 12px; font-size: 13.5px; }
+
+  /* ------------------------------------------------------------ 主内容 */
+  /* 安全区：全屏 PWA 下底部手势条、刘海屏不能压住内容 */
+  .main { padding: 14px 14px calc(30px + env(safe-area-inset-bottom)); }
+  .page-head { align-items: flex-start; margin-bottom: 14px; }
+  .page-head h1 { font-size: 19px; }
+  .page-head p { font-size: 12.5px; }
+  .head-actions { width: 100%; flex-wrap: wrap; }
+  .head-actions .btn { flex: 1 1 auto; }
+  .head-actions .select { flex: 1 1 auto; max-width: none; }
+  .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat { padding: 12px 14px; }
+  .stat .v { font-size: 21px; }
+  .card-head { padding: 13px 14px; }
+  .card-body { padding: 14px; }
+  /* 「软件更新」卡片右侧是两个按钮（更新日志 / 下载安卓版）：720px 以下排不下，
+     让按钮整体折到第二行，否则左边那行版本号会被挤成一列碎字 */
+  .alert-item { flex-wrap: wrap; }
+  .alert-item .row-inline { width: 100%; justify-content: flex-end; }
+  .toolbar { gap: 8px; }
+  .toolbar .input { max-width: none; flex: 1 1 150px; }
+  .toolbar .input.date-field { max-width: none; }
+  .toolbar .select { max-width: none; flex: 1 1 130px; }
+
+  /* ------------------------------------------------------------ 费用统计 */
+  /* 12–36 根柱子挤在 340px 里：轨道矮一点、月份只写数字，
+     仍然放不下就横向滚动（.bars 已设 overflow-x） */
+  .bars { gap: 4px; }
+  .bar-col-track { height: 108px; }
+  .bar-col-label { font-size: 10px; }
+  .bar-col-unit { display: none; }
+  .bar-row { grid-template-columns: minmax(62px, 1fr) 1.3fr auto; gap: 8px; }
+  .bar-row .k, .bar-row .v { font-size: 12px; }
+
+  /* ------------------------------------------------------------ 快捷录入 */
+  .quick-grid { grid-template-columns: 1fr 1fr; }
+  .quick-btn { padding: 16px 12px; }
+  .quick-grid.pair { gap: 10px; }
+  .quick-grid.pair .quick-btn { padding: 20px 12px; }
+
+  /* ------------------------------------------------------------ 弹窗全屏 */
+  /* 录入是手机上的主要操作，弹窗值得整屏空间，键盘弹起也不至于把字段顶没 */
+  .modal-mask { place-items: stretch; padding: 0; }
+  .modal, .modal-wide {
+    max-width: 100%; width: 100%; max-height: none;
+    height: 100vh; height: 100dvh;
+    border-radius: 0; display: flex; flex-direction: column;
+  }
+  .modal-head { padding: 14px 16px; flex: none; }
+  /* 关闭按钮给足触摸热区。原来它只有 ~28×20（远低于 44×44 的触摸目标下限），
+     加上弹窗整屏、按钮又紧贴屏幕最上沿，手指既容易点空、又容易误触系统的
+     下拉通知栏手势 —— 这是「× 不好点」的另一半原因（另一半是 WebView 没避开
+     状态栏，由 capacitor.config.ts 的 adjustMarginsForEdgeToEdge 负责）。
+     负外边距是为了撑大热区但不把头部整体撑高。 */
+  .modal-head .icon-btn {
+    width: 44px; height: 44px; padding: 0;
+    margin: -4px -4px -4px 0;
+    display: grid; place-items: center;
+    font-size: 24px;
+  }
+  .modal-body { flex: 1 1 auto; overflow-y: auto; padding: 16px; -webkit-overflow-scrolling: touch; }
+  .modal-foot {
+    flex: none; justify-content: stretch;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: #fff;
+  }
+  .modal-foot .btn { flex: 1; }
+  .issue-list { max-height: none; }
+
+  /* ------------------------------------------------------------ 表格 → 卡片 */
+  .table-cards { overflow-x: visible; padding: 12px; }
+  .table-cards thead { display: none; }
+  .table-cards table, .table-cards tbody,
+  .table-cards tr, .table-cards td { display: block; width: 100%; }
+  .table-cards table { border: 0; }
+  .table-cards tr {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .table-cards tr:last-child { margin-bottom: 0; }
+  .table-cards td {
+    border-bottom: 0;
+    padding: 5px 0;
+    white-space: normal;
+    word-break: break-word;
+    text-align: left;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  }
+  /* 列名从 data-label 补回来；桌面端这个伪元素不存在，零影响 */
+  .table-cards td::before {
+    content: attr(data-label);
+    flex: 0 0 5.5em;
+    color: var(--text-muted);
+    font-size: 12.5px;
+  }
+  .table-cards td > .cell { flex: 1 1 auto; min-width: 0; text-align: right; }
+  /* 卡片标题行：首列（车牌号/保单号/姓名等）放大、不带列名、与其他行用分隔线隔开 */
+  .table-cards td.card-title {
+    padding-bottom: 9px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid var(--border);
+    justify-content: flex-start;
+    font-size: 16px;
+  }
+  .table-cards td.card-title::before { display: none; }
+  .table-cards td.card-title > .cell { text-align: left; }
+  /* 操作行：按钮靠右、与上面内容用虚线分开，不再显示「操作」两个字 */
+  .table-cards td.actions {
+    justify-content: flex-end; gap: 8px;
+    padding-top: 10px; margin-top: 7px;
+    border-top: 1px dashed var(--border);
+  }
+  .table-cards td.actions::before { content: none; }
+  .table-cards td.actions > .cell { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* 附件行：手机上把三个操作按钮挪到单独一行靠右，
+     文件名那栏才不会被按钮挤成「…」 */
+  .attach-list > li { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .attach-ops { grid-column: 1 / -1; justify-content: flex-end; }
+  .attach-head .btn { margin-left: 0; }
+  .attach-preview img { max-height: 48vh; }
+
+  /* 审计日志条目：窄屏没有横向空间并排「时间 | 内容」，改成上下两段 */
+  .audit-item { flex-direction: column; gap: 6px; }
+  .audit-item .when { width: auto; }
+  .audit-filter .input, .audit-filter .select { max-width: none; flex: 1 1 140px; }
+}
+
+/* 手机横屏（高度很矮）时弹窗不再强制全屏，居中 + 限高反而更好用 */
+@media (max-width: 720px) and (orientation: landscape) {
+  .modal-mask { place-items: center; padding: 16px; }
+  .modal, .modal-wide {
+    height: auto; max-height: 92vh; max-height: 92dvh;
+    border-radius: 14px; display: block;
+  }
+  .modal-foot { padding: 12px 16px; }
+}
+
+/* ============================================================ 安卓版（APK）专属布局
+ *
+ * `.apk` 这个 class 只出现在 APK 构建里（.env.android 的 VITE_LAYOUT → src/layout.ts
+ * 的 IS_APK_LAYOUT），网页版根本没有它 —— 所以下面每条规则在 NAS 上都不会命中，
+ * 改这一块不会影响网页版布局。以后要加安卓专属排布差异，都往这里放。
+ *
+ * 背景：窄屏下 .sidebar 变成横向条（见上方 980px 断点），而 .nav 自身是单列 grid，
+ * 8 个菜单项于是竖着一列往下排 —— 顶栏被拉得很高，还得横向滚动才能看全。
+ * 这里让品牌独占一行、菜单换到第二行排成三列（2.2.3 起；9 项 = 3 行 × 3 列正好排满，
+ * 8 项 = 3/3/2），顶栏从五行缩到三行。
+ */
+@media (max-width: 980px) {
+  .apk .sidebar { flex-wrap: wrap; }
+  /* minmax(0,1fr) 而不是 1fr：网格默认 min-width:auto，个别项超宽会把整列撑歪 */
+  .apk .nav { flex: 1 1 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 6px; }
+  /* 一格只有屏宽的 1/3（360px 屏 ≈ 108px）：默认 13.5px 字号下最长的
+     「驾驶员管理」5 个字连图标带内边距要 ~115px，必溢出 ⇒ 三列下整体收一档
+     （12.5px + 紧内边距 ≈ 97px，360px 屏放得下；≤320px 的老设备才会差一点） */
+  .apk .nav-link { white-space: nowrap; padding: 8px; gap: 6px; font-size: 12.5px; }
+}
+
+/* ====================================================== 安卓版下载二维码
+ *
+ * 网页版「软件更新」卡片里的两处二维码：
+ *   .apk-qr      —— 常显的一块（进账号设置就能看到，也方便截图发给别人）
+ *   .apk-dl-pop  —— 鼠标移到「下载安卓版」上时向上弹出的大图
+ *
+ * 二维码内部是**白底深色模块，不跟随主题**（见 QrCode.tsx 的说明）：
+ * 反色二维码在不少手机相机上扫不出来。所以圆角与边框只加在外层容器上，
+ * 绝不给 svg 设透明背景。
+ */
+.apk-qr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.apk-qr .t { font-weight: 500; font-size: 13px; }
+.apk-qr .d { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.apk-qr-info { min-width: 0; }
+/* 地址可能很长（内网 IP + 端口 + 路径），必须能断行，不能撑破卡片 */
+.apk-qr-url {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+.qr-svg { display: block; flex: none; border-radius: 6px; }
+
+/* 用 span 包一层：鼠标悬停与键盘 Tab（focus-within）都能触发浮层 */
+.apk-dl { position: relative; display: inline-flex; }
+.apk-dl-pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 40;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.apk-dl:hover .apk-dl-pop,
+.apk-dl:focus-within .apk-dl-pop { display: flex; }
+
+/* 窄屏：竖排（二维码在上、说明在下），并关掉悬浮层 ——
+   触屏没有 hover，浮层只会挡住按钮和下面的说明。
+   ⚠️ 这段必须写在上面的基础规则**之后**：同一优先级下后出现的胜出，
+   放进前面那个 720px 块里会被这里的 align-items: center 覆盖掉。 */
+@media (max-width: 720px) {
+  .apk-qr { flex-direction: column; align-items: flex-start; }
+  .apk-dl-pop { display: none !important; }
+}
+
+/* ============================================================ 自更新弹窗
+ *
+ * 只在安卓壳里会出现（UpdateGate 在网页版整个是死代码），但样式放这儿
+ * 也无妨 —— 每条规则都挂着 .update-* 前缀，不会命中任何现有元素。
+ */
+.update-box { display: flex; flex-direction: column; gap: 12px; }
+
+.update-versions { display: flex; align-items: baseline; gap: 8px; }
+.update-from { color: var(--text-muted); font-size: 14px; }
+.update-arrow { color: var(--text-muted); }
+.update-to { color: var(--brand); font-size: 20px; font-weight: 600; }
+
+.update-notes {
+  background: #f7f9fd;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.update-notes-title { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+.update-notes ul { margin: 0; padding-left: 18px; }
+.update-notes li { font-size: 13px; line-height: 1.75; }
+
+/* 需要授权 / 安装中 / 出错三种说明块共用一套配色，只有 danger 换色 */
+.update-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--info-bg);
+  color: var(--info-fg);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.update-tip.danger { background: var(--danger-bg); color: var(--danger-fg); }
+.update-tip .cell-sub { color: inherit; opacity: 0.75; }
+
+.update-progress { display: flex; flex-direction: column; gap: 6px; }
+.update-bar { height: 8px; border-radius: 4px; background: #e8ecf6; overflow: hidden; }
+.update-bar i {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  border-radius: 4px;
+  transition: width 0.2s ease;
+}
+
+/* 按钮挪进 modal-foot 之后，加载中的提示要留在左侧，所以靠 auto 外边距顶开 */
+.update-foot-note { margin-right: auto; color: var(--text-muted); font-size: 13px; }
+
+/* 「检查更新」弹窗顶部的当前版本条 */
+.update-current {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  background: #f7f9fd;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.update-current-label { font-size: 12px; color: var(--text-muted); }
+.update-current-value { font-size: 18px; font-weight: 600; color: var(--brand); }
+
+/* 历史更新日志。给个上限自己滚，免得版本一多把「立即更新」挤出可视区外 */
+.update-history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.update-log {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #fff;
+}
+/* 当前安装的那一版：左边加一道品牌色，一眼看出「最近一次更新」是哪版 */
+.update-log.current { border-left: 3px solid var(--brand); background: #f7f9fd; }
+
+.update-log-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.update-log-ver { font-size: 13px; font-weight: 600; }
+.update-log-notes { margin: 6px 0 0; padding-left: 18px; }
+.update-log-notes li { font-size: 13px; line-height: 1.7; }
+

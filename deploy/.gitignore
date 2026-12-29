@@ -1,0 +1,6 @@
+.env
+
+# 企业微信机器人的 webhook key 就写在这个文件里 —— 示例文件 notify.env.example
+# 自己第一行都写着「notify.env 不要提交到仓库」，但这里原先只挡了 .env，
+# 一次 `git add -A` 就会把机器人密钥提交进版本库（泄了能冒名给全单位发消息）。
+notify/notify.env

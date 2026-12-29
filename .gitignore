@@ -1,0 +1,48 @@
+node_modules/
+dist/
+dist-android/
+.vite/
+*.local
+.DS_Store
+
+# 运维临时目录：部署脚本、上传暂存、NAS sudo 口令等都在这里，
+# 里面会有密码，绝不能进版本库（.workbuddy/memory/ 是另一回事，要保留）
+.workbuddy/tmp/
+
+# --- Android / Capacitor ---
+# android/ 整个目录是 `npx cap add android` 的产物，但它里面通常要提交
+# （Gradle 配置、签名以外的定制都在这儿）。只忽略构建垃圾与私密文件：
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+
+# 签名密钥与口令：**绝不能进版本库**（丢了就无法覆盖升级，泄露了别人能冒名发版）
+android/keystore.properties
+android/keystore/
+
+# 打好的安装包
+*.apk
+*.aab
+
+# --- 备份、工作区数据、构建产物：绝不进版本库 ---
+# backups/ 含全库 pg_dump（含用户密码哈希、附件本体、JWT 相关配置）
+backups/
+# .workbuddy/ 含运维临时文件、口令、抓包与项目日志
+.workbuddy/
+*.genie
+*.miora
+dist.tgz
+generated-images/
+*.pcap
+*.log
+
+# 各层 node_modules（含 deploy/auth/node_modules、miniprogram/node_modules）
+node_modules/
+
+# 机器人 webhook 密钥文件（deploy/.gitignore 已有，此处双保险）
+deploy/notify/notify.env
+.env

@@ -1,0 +1,29 @@
+<view class="page">
+  <view class="header">
+    <view class="title">维保台账</view>
+    <view class="who">{{user.name || '用户'}} · 共 {{rows.length}} 条</view>
+  </view>
+  <view wx:if="{{loading}}" class="state">加载中…</view>
+  <view wx:elif="{{error}}" class="state err">
+    <text>{{error}}</text>
+    <text class="retry" bindtap="load">点击重试</text>
+  </view>
+  <view wx:elif="{{rows.length === 0}}" class="state">暂无维保记录</view>
+  <view wx:else class="list">
+    <view wx:for="{{rows}}" wx:key="id" class="item">
+      <view class="item-top">
+        <text class="plate">{{item.plate}}</text>
+        <text class="kind {{item.kindCls}}">{{item.kind}}</text>
+        <text class="date-r">{{item.date}}</text>
+      </view>
+      <view class="row"><text class="k">服务日期</text><text class="v">{{item.date}}</text></view>
+      <view wx:if="{{item.odometer}}" class="row"><text class="k">里程</text><text class="v">{{item.odometer}}</text></view>
+      <view wx:if="{{item.cost}}" class="row"><text class="k">费用</text><text class="v">¥{{item.cost}}</text></view>
+      <view wx:if="{{item.vendor}}" class="row"><text class="k">服务商</text><text class="v">{{item.vendor}}</text></view>
+      <view wx:if="{{item.handler}}" class="row"><text class="k">经办人</text><text class="v">{{item.handler}}</text></view>
+      <view wx:if="{{item.tire}}" class="row"><text class="k">轮胎</text><text class="v">{{item.tire}}</text></view>
+      <view wx:if="{{item.note}}" class="note">{{item.note}}</view>
+    </view>
+  </view>
+  <view class="tip">下拉刷新</view>
+</view>

@@ -1,0 +1,28 @@
+<view class="page">
+  <view class="header">
+    <view class="title">保险台账</view>
+    <view class="who">{{user.name || '用户'}} · 共 {{rows.length}} 条</view>
+  </view>
+  <view wx:if="{{loading}}" class="state">加载中…</view>
+  <view wx:elif="{{error}}" class="state err">
+    <text>{{error}}</text>
+    <text class="retry" bindtap="load">点击重试</text>
+  </view>
+  <view wx:elif="{{rows.length === 0}}" class="state">暂无保险记录</view>
+  <view wx:else class="list">
+    <view wx:for="{{rows}}" wx:key="id" class="item">
+      <view class="item-top">
+        <text class="plate">{{item.plate}}</text>
+        <text class="kind">{{item.kind}}</text>
+        <text class="state {{item.stateCls}}">{{item.stateText}}</text>
+      </view>
+      <view class="row"><text class="k">保险公司</text><text class="v">{{item.insurer}}</text></view>
+      <view class="row"><text class="k">到期日</text><text class="v">{{item.expiry}}</text></view>
+      <view wx:if="{{item.policyNo}}" class="row"><text class="k">保单号</text><text class="v">{{item.policyNo}}</text></view>
+      <view wx:if="{{item.premium}}" class="row"><text class="k">保费</text><text class="v">¥{{item.premium}}</text></view>
+      <view wx:if="{{item.contact}}" class="row contact" bindtap="onCall" data-phone="{{item.contact}}"><text class="k">联系人</text><text class="v phone">{{item.contact}} ›</text></view>
+      <view wx:if="{{item.note}}" class="note">{{item.note}}</view>
+    </view>
+  </view>
+  <view class="tip">下拉刷新</view>
+</view>
